@@ -7,7 +7,7 @@ vars = {
 }
 
 deps = {
-  'src' : 'https://github.com/LittleKu/base@a5c8fdac2f1f0189d24e2d3920a182b8fdfc693a',
+  'src' : 'https://github.com/LittleKu/base@aee1d1cd069c01d1ce9b9497e21d5eabdf8108da',
 }
 
 hooks = [
