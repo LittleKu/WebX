@@ -3,8 +3,8 @@ gclient_gn_args_from = 'src'
 vars = {
   'depot_tools_revision': 'c4cdaeebba9b9ed92d041997317ffdbd042158ac',
   'libcef_cdn_url': 'https://cef-builds.spotifycdn.com/',
-  'libcef_package': 'cef_binary_131.4.1+g437feba+chromium-131.0.6778.265_windows64.tar.bz2',
-  'libcef_sha1': '11dbbda8aac09da779d22406eb7042336b148724',
+  'libcef_package': 'cef_binary_160.1.0+g2ac1e63+chromium-160.0.8195.19_windows64_beta.tar.xz',
+  'libcef_sha1': 'e8fe75268cda2fed814977811688d4a09d59e4c9',
 }
 
 pre_deps_hooks = [
@@ -32,7 +32,7 @@ hooks = [
       'src/webx/tools/download_and_extract_libcef.py',
       '--url=' + Var('libcef_cdn_url') + Var('libcef_package'),
       '--sha1=' + Var('libcef_sha1'),
-      '--bz2_file=src/webx/' + Var('libcef_package'),
+      '--archive_file=src/webx/' + Var('libcef_package'),
       '--dest_dir=src/webx/libcef',
     ],
   },

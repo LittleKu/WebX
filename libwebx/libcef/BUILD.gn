@@ -33,22 +33,34 @@ config("libcef_dll_wrapper_config") {
 base_static_library("libcef_dll_wrapper") {
   public_configs = [ ":libcef_dll_wrapper_config" ]
 
+  suppressed_configs = [ "//build/config/compiler:chromium_code" ]
+  if (is_clang) {
+    suppressed_configs += [
+      "//build/config/clang:extra_warnings",
+      "//build/config/clang:unsafe_buffers",
+    ]
+    if (build_with_chromium) {
+      suppressed_configs += [ "//build/config/clang:find_bad_constructs" ]
+    }
+  }
+  configs += [ "//build/config/compiler:no_chromium_code" ]
+
   defines = [ "WRAPPING_CEF_SHARED" ]
 
   # includes common
   sources = [
     "//webx/libcef/include/base/cef_atomic_flag.h",
     "//webx/libcef/include/base/cef_atomic_ref_count.h",
-    "//webx/libcef/include/base/cef_auto_reset.h",
     "//webx/libcef/include/base/cef_bind.h",
     "//webx/libcef/include/base/cef_build.h",
     "//webx/libcef/include/base/cef_callback.h",
     "//webx/libcef/include/base/cef_callback_forward.h",
     "//webx/libcef/include/base/cef_callback_helpers.h",
-    "//webx/libcef/include/base/cef_callback_list.h",
-    "//webx/libcef/include/base/cef_cancelable_callback.h",
     "//webx/libcef/include/base/cef_compiler_specific.h",
     "//webx/libcef/include/base/cef_dump_without_crashing.h",
+    "//webx/libcef/include/base/cef_immediate_crash.h",
+    "//webx/libcef/include/base/cef_is_complete.h",
+    "//webx/libcef/include/base/cef_is_instantiation.h",
     "//webx/libcef/include/base/cef_lock.h",
     "//webx/libcef/include/base/cef_logging.h",
     "//webx/libcef/include/base/cef_macros.h",
@@ -56,18 +68,22 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/include/base/cef_ref_counted.h",
     "//webx/libcef/include/base/cef_scoped_refptr.h",
     "//webx/libcef/include/base/cef_thread_checker.h",
+    "//webx/libcef/include/base/cef_to_address.h",
     "//webx/libcef/include/base/cef_trace_event.h",
-    "//webx/libcef/include/base/cef_tuple.h",
     "//webx/libcef/include/base/cef_weak_ptr.h",
+    "//webx/libcef/include/base/internal/cef_always_false.h",
     "//webx/libcef/include/base/internal/cef_bind_internal.h",
     "//webx/libcef/include/base/internal/cef_callback_internal.h",
+    "//webx/libcef/include/base/internal/cef_callback_tags.h",
     "//webx/libcef/include/base/internal/cef_color_id_macros.inc",
+    "//webx/libcef/include/base/internal/cef_dom_code_data.inc",
+    "//webx/libcef/include/base/internal/cef_dom_key_data.inc",
     "//webx/libcef/include/base/internal/cef_lock_impl.h",
-    "//webx/libcef/include/base/internal/cef_raw_scoped_refptr_mismatch_checker.h",
-    "//webx/libcef/include/base/internal/cef_scoped_policy.h",
     "//webx/libcef/include/base/internal/cef_thread_checker_impl.h",
     "//webx/libcef/include/cef_api_hash.h",
+    "//webx/libcef/include/cef_api_versions.h",
     "//webx/libcef/include/cef_base.h",
+    "//webx/libcef/include/cef_config.h",
     "//webx/libcef/include/cef_version.h",
     "//webx/libcef/include/internal/cef_export.h",
     "//webx/libcef/include/internal/cef_ptr.h",
@@ -78,6 +94,8 @@ base_static_library("libcef_dll_wrapper") {
 
   # includes common capi
   sources += [
+    "//webx/libcef/include/cef_id_mappers.h",
+    "//webx/libcef/include/cef_version_info.h",
     "//webx/libcef/include/internal/cef_dump_without_crashing_internal.h",
     "//webx/libcef/include/internal/cef_logging_internal.h",
     "//webx/libcef/include/internal/cef_string.h",
@@ -90,12 +108,16 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/include/internal/cef_trace_event_internal.h",
     "//webx/libcef/include/internal/cef_types.h",
     "//webx/libcef/include/internal/cef_types_color.h",
+    "//webx/libcef/include/internal/cef_types_component.h",
     "//webx/libcef/include/internal/cef_types_content_settings.h",
     "//webx/libcef/include/internal/cef_types_geometry.h",
+    "//webx/libcef/include/internal/cef_types_input.h",
+    "//webx/libcef/include/internal/cef_types_keyboard_codes.h",
+    "//webx/libcef/include/internal/cef_types_osr.h",
     "//webx/libcef/include/internal/cef_types_runtime.h",
   ]
 
-  #includes capi
+  # includes capi
   sources += [ "//webx/libcef/include/capi/cef_base_capi.h" ]
 
   # autogen cpp includes
@@ -110,6 +132,7 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/include/cef_client.h",
     "//webx/libcef/include/cef_command_handler.h",
     "//webx/libcef/include/cef_command_line.h",
+    "//webx/libcef/include/cef_component_updater.h",
     "//webx/libcef/include/cef_context_menu_handler.h",
     "//webx/libcef/include/cef_cookie.h",
     "//webx/libcef/include/cef_crash_util.h",
@@ -128,6 +151,8 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/include/cef_frame_handler.h",
     "//webx/libcef/include/cef_i18n_util.h",
     "//webx/libcef/include/cef_image.h",
+    "//webx/libcef/include/cef_input_event_utils.h",
+    "//webx/libcef/include/cef_input_handler.h",
     "//webx/libcef/include/cef_jsdialog_handler.h",
     "//webx/libcef/include/cef_keyboard_handler.h",
     "//webx/libcef/include/cef_life_span_handler.h",
@@ -178,6 +203,7 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/include/cef_x509_certificate.h",
     "//webx/libcef/include/cef_xml_reader.h",
     "//webx/libcef/include/cef_zip_reader.h",
+    "//webx/libcef/include/test/cef_api_version_test.h",
     "//webx/libcef/include/test/cef_test_helpers.h",
     "//webx/libcef/include/test/cef_test_server.h",
     "//webx/libcef/include/test/cef_translator_test.h",
@@ -216,6 +242,7 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/include/capi/cef_client_capi.h",
     "//webx/libcef/include/capi/cef_command_handler_capi.h",
     "//webx/libcef/include/capi/cef_command_line_capi.h",
+    "//webx/libcef/include/capi/cef_component_updater_capi.h",
     "//webx/libcef/include/capi/cef_context_menu_handler_capi.h",
     "//webx/libcef/include/capi/cef_cookie_capi.h",
     "//webx/libcef/include/capi/cef_crash_util_capi.h",
@@ -234,6 +261,8 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/include/capi/cef_frame_handler_capi.h",
     "//webx/libcef/include/capi/cef_i18n_util_capi.h",
     "//webx/libcef/include/capi/cef_image_capi.h",
+    "//webx/libcef/include/capi/cef_input_event_utils_capi.h",
+    "//webx/libcef/include/capi/cef_input_handler_capi.h",
     "//webx/libcef/include/capi/cef_jsdialog_handler_capi.h",
     "//webx/libcef/include/capi/cef_keyboard_handler_capi.h",
     "//webx/libcef/include/capi/cef_life_span_handler_capi.h",
@@ -284,6 +313,7 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/include/capi/cef_x509_certificate_capi.h",
     "//webx/libcef/include/capi/cef_xml_reader_capi.h",
     "//webx/libcef/include/capi/cef_zip_reader_capi.h",
+    "//webx/libcef/include/capi/test/cef_api_version_test_capi.h",
     "//webx/libcef/include/capi/test/cef_test_helpers_capi.h",
     "//webx/libcef/include/capi/test/cef_test_server_capi.h",
     "//webx/libcef/include/capi/test/cef_translator_test_capi.h",
@@ -384,6 +414,8 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/libcef_dll/cpptoc/command_handler_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/completion_callback_cpptoc.cc",
     "//webx/libcef/libcef_dll/cpptoc/completion_callback_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/component_update_callback_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/component_update_callback_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/context_menu_handler_cpptoc.cc",
     "//webx/libcef/libcef_dll/cpptoc/context_menu_handler_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/cookie_access_filter_cpptoc.cc",
@@ -414,6 +446,8 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/libcef_dll/cpptoc/focus_handler_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/frame_handler_cpptoc.cc",
     "//webx/libcef/libcef_dll/cpptoc/frame_handler_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/input_handler_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/input_handler_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/jsdialog_handler_cpptoc.cc",
     "//webx/libcef/libcef_dll/cpptoc/jsdialog_handler_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/keyboard_handler_cpptoc.cc",
@@ -436,6 +470,8 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/libcef_dll/cpptoc/pdf_print_callback_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/permission_handler_cpptoc.cc",
     "//webx/libcef/libcef_dll/cpptoc/permission_handler_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/preference_observer_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/preference_observer_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/print_handler_cpptoc.cc",
     "//webx/libcef/libcef_dll/cpptoc/print_handler_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/read_handler_cpptoc.cc",
@@ -466,10 +502,26 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/libcef_dll/cpptoc/server_handler_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/set_cookie_callback_cpptoc.cc",
     "//webx/libcef/libcef_dll/cpptoc/set_cookie_callback_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/setting_observer_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/setting_observer_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/string_visitor_cpptoc.cc",
     "//webx/libcef/libcef_dll/cpptoc/string_visitor_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/task_cpptoc.cc",
     "//webx/libcef/libcef_dll/cpptoc/task_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/test/api_version_test_ref_ptr_client_child_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/test/api_version_test_ref_ptr_client_child_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/test/api_version_test_ref_ptr_client_child_v2_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/test/api_version_test_ref_ptr_client_child_v2_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/test/api_version_test_ref_ptr_client_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/test/api_version_test_ref_ptr_client_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/test/api_version_test_scoped_client_child_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/test/api_version_test_scoped_client_child_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/test/api_version_test_scoped_client_child_v2_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/test/api_version_test_scoped_client_child_v2_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/test/api_version_test_scoped_client_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/test/api_version_test_scoped_client_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/test/capture_browser_window_callback_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/test/capture_browser_window_callback_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/test/test_server_handler_cpptoc.cc",
     "//webx/libcef/libcef_dll/cpptoc/test/test_server_handler_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/test/translator_test_ref_ptr_client_child_cpptoc.cc",
@@ -482,14 +534,14 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/libcef_dll/cpptoc/test/translator_test_scoped_client_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/urlrequest_client_cpptoc.cc",
     "//webx/libcef/libcef_dll/cpptoc/urlrequest_client_cpptoc.h",
-    "//webx/libcef/libcef_dll/cpptoc/v8accessor_cpptoc.cc",
-    "//webx/libcef/libcef_dll/cpptoc/v8accessor_cpptoc.h",
-    "//webx/libcef/libcef_dll/cpptoc/v8array_buffer_release_callback_cpptoc.cc",
-    "//webx/libcef/libcef_dll/cpptoc/v8array_buffer_release_callback_cpptoc.h",
-    "//webx/libcef/libcef_dll/cpptoc/v8handler_cpptoc.cc",
-    "//webx/libcef/libcef_dll/cpptoc/v8handler_cpptoc.h",
-    "//webx/libcef/libcef_dll/cpptoc/v8interceptor_cpptoc.cc",
-    "//webx/libcef/libcef_dll/cpptoc/v8interceptor_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/v8_accessor_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/v8_accessor_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/v8_array_buffer_release_callback_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/v8_array_buffer_release_callback_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/v8_handler_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/v8_handler_cpptoc.h",
+    "//webx/libcef/libcef_dll/cpptoc/v8_interceptor_cpptoc.cc",
+    "//webx/libcef/libcef_dll/cpptoc/v8_interceptor_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/views/browser_view_delegate_cpptoc.cc",
     "//webx/libcef/libcef_dll/cpptoc/views/browser_view_delegate_cpptoc.h",
     "//webx/libcef/libcef_dll/cpptoc/views/button_delegate_cpptoc.cc",
@@ -520,6 +572,10 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/libcef_dll/ctocpp/callback_ctocpp.h",
     "//webx/libcef/libcef_dll/ctocpp/command_line_ctocpp.cc",
     "//webx/libcef/libcef_dll/ctocpp/command_line_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/component_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/component_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/component_updater_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/component_updater_ctocpp.h",
     "//webx/libcef/libcef_dll/ctocpp/context_menu_params_ctocpp.cc",
     "//webx/libcef/libcef_dll/ctocpp/context_menu_params_ctocpp.h",
     "//webx/libcef/libcef_dll/ctocpp/cookie_manager_ctocpp.cc",
@@ -618,6 +674,28 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/libcef_dll/ctocpp/task_manager_ctocpp.h",
     "//webx/libcef/libcef_dll/ctocpp/task_runner_ctocpp.cc",
     "//webx/libcef/libcef_dll/ctocpp/task_runner_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_ref_ptr_library_child_child_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_ref_ptr_library_child_child_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_ref_ptr_library_child_child_v1_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_ref_ptr_library_child_child_v1_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_ref_ptr_library_child_child_v2_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_ref_ptr_library_child_child_v2_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_ref_ptr_library_child_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_ref_ptr_library_child_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_ref_ptr_library_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_ref_ptr_library_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_scoped_library_child_child_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_scoped_library_child_child_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_scoped_library_child_child_v1_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_scoped_library_child_child_v1_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_scoped_library_child_child_v2_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_scoped_library_child_child_v2_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_scoped_library_child_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_scoped_library_child_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_scoped_library_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/test/api_version_test_scoped_library_ctocpp.h",
     "//webx/libcef/libcef_dll/ctocpp/test/test_server_connection_ctocpp.cc",
     "//webx/libcef/libcef_dll/ctocpp/test/test_server_connection_ctocpp.h",
     "//webx/libcef/libcef_dll/ctocpp/test/test_server_ctocpp.cc",
@@ -642,16 +720,18 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/libcef_dll/ctocpp/unresponsive_process_callback_ctocpp.h",
     "//webx/libcef/libcef_dll/ctocpp/urlrequest_ctocpp.cc",
     "//webx/libcef/libcef_dll/ctocpp/urlrequest_ctocpp.h",
-    "//webx/libcef/libcef_dll/ctocpp/v8context_ctocpp.cc",
-    "//webx/libcef/libcef_dll/ctocpp/v8context_ctocpp.h",
-    "//webx/libcef/libcef_dll/ctocpp/v8exception_ctocpp.cc",
-    "//webx/libcef/libcef_dll/ctocpp/v8exception_ctocpp.h",
-    "//webx/libcef/libcef_dll/ctocpp/v8stack_frame_ctocpp.cc",
-    "//webx/libcef/libcef_dll/ctocpp/v8stack_frame_ctocpp.h",
-    "//webx/libcef/libcef_dll/ctocpp/v8stack_trace_ctocpp.cc",
-    "//webx/libcef/libcef_dll/ctocpp/v8stack_trace_ctocpp.h",
-    "//webx/libcef/libcef_dll/ctocpp/v8value_ctocpp.cc",
-    "//webx/libcef/libcef_dll/ctocpp/v8value_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/v8_backing_store_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/v8_backing_store_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/v8_context_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/v8_context_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/v8_exception_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/v8_exception_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/v8_stack_frame_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/v8_stack_frame_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/v8_stack_trace_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/v8_stack_trace_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/v8_value_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/v8_value_ctocpp.h",
     "//webx/libcef/libcef_dll/ctocpp/value_ctocpp.cc",
     "//webx/libcef/libcef_dll/ctocpp/value_ctocpp.h",
     "//webx/libcef/libcef_dll/ctocpp/views/box_layout_ctocpp.cc",
@@ -686,18 +766,64 @@ base_static_library("libcef_dll_wrapper") {
     "//webx/libcef/libcef_dll/ctocpp/views/window_ctocpp.h",
     "//webx/libcef/libcef_dll/ctocpp/waitable_event_ctocpp.cc",
     "//webx/libcef/libcef_dll/ctocpp/waitable_event_ctocpp.h",
-    "//webx/libcef/libcef_dll/ctocpp/x509cert_principal_ctocpp.cc",
-    "//webx/libcef/libcef_dll/ctocpp/x509cert_principal_ctocpp.h",
-    "//webx/libcef/libcef_dll/ctocpp/x509certificate_ctocpp.cc",
-    "//webx/libcef/libcef_dll/ctocpp/x509certificate_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/x509_cert_principal_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/x509_cert_principal_ctocpp.h",
+    "//webx/libcef/libcef_dll/ctocpp/x509_certificate_ctocpp.cc",
+    "//webx/libcef/libcef_dll/ctocpp/x509_certificate_ctocpp.h",
     "//webx/libcef/libcef_dll/ctocpp/xml_reader_ctocpp.cc",
     "//webx/libcef/libcef_dll/ctocpp/xml_reader_ctocpp.h",
     "//webx/libcef/libcef_dll/ctocpp/zip_reader_ctocpp.cc",
     "//webx/libcef/libcef_dll/ctocpp/zip_reader_ctocpp.h",
   ]
+
+  if (is_win) {
+    sources += [
+      "//webx/libcef/include/cef_sandbox_win.h",
+      "//webx/libcef/include/internal/cef_app_win.h",
+      "//webx/libcef/include/internal/cef_types_win.h",
+      "//webx/libcef/include/internal/cef_win.h",
+      "//webx/libcef/include/wrapper/cef_certificate_util_win.h",
+      "//webx/libcef/include/wrapper/cef_library_loader.h",
+      "//webx/libcef/include/wrapper/cef_util_win.h",
+      "//webx/libcef/libcef_dll/wrapper/cef_certificate_util_win.cc",
+      "//webx/libcef/libcef_dll/wrapper/cef_scoped_library_loader_win.cc",
+      "//webx/libcef/libcef_dll/wrapper/cef_util_win.cc",
+    ]
+    libs = [
+      "crypt32.lib",
+      "wintrust.lib",
+    ]
+  }
+
+  if (is_mac) {
+    sources += [
+      "//webx/libcef/include/cef_application_mac.h",
+      "//webx/libcef/include/cef_sandbox_mac.h",
+      "//webx/libcef/include/internal/cef_mac.h",
+      "//webx/libcef/include/internal/cef_types_mac.h",
+      "//webx/libcef/include/wrapper/cef_library_loader.h",
+      "//webx/libcef/libcef_dll/wrapper/cef_scoped_library_loader_mac.mm",
+      "//webx/libcef/libcef_dll/wrapper/cef_scoped_sandbox_context_mac.mm",
+      "//webx/libcef/libcef_dll/wrapper/libcef_dll_dylib.cc",
+    ]
+  }
+
+  if (is_linux) {
+    sources += [
+      "//webx/libcef/include/internal/cef_linux.h",
+      "//webx/libcef/include/internal/cef_types_linux.h",
+    ]
+  }
 }
 
 base_source_set("libcef_common") {
+  if (is_clang) {
+    suppressed_configs = [ "//build/config/clang:unsafe_buffers" ]
+    if (build_with_chromium) {
+      suppressed_configs += [ "//build/config/clang:find_bad_constructs" ]
+    }
+  }
+
   sources = [
     "common/webx_libcef_app.cc",
     "common/webx_libcef_app.h",
@@ -707,6 +833,13 @@ base_source_set("libcef_common") {
 }
 
 base_executable("webx_helper") {
+  if (is_clang) {
+    suppressed_configs = [ "//build/config/clang:unsafe_buffers" ]
+    if (build_with_chromium) {
+      suppressed_configs += [ "//build/config/clang:find_bad_constructs" ]
+    }
+  }
+
   deps = [ ":libcef_common" ]
 
   if (is_debug) {

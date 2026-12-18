@@ -20,7 +20,7 @@ def download_progress_hook(count, block_size, total_size):
   print(f"\r{status}", end='',flush=True)
 
 def extract_without_top_folder(tar_path, target_path):
-  with tarfile.open(tar_path, 'r') as tar:
+  with tarfile.open(tar_path, 'r:*') as tar:
     members = tar.getmembers()
 
     first_level = {}
@@ -74,29 +74,43 @@ def verify_sha1(file_path, expected_sha1):
   return calculated == expected_sha1.lower()
 
 def main(args):
-  parser = optparse.OptionParser('usage: %prog --bz2_file=<bz2_file> --dest_dir=<dest_dir>')
+  parser = optparse.OptionParser(
+      'usage: %prog --url=<url> --sha1=<sha1> --archive_file=<archive_file> --dest_dir=<dest_dir>')
   parser.add_option('', '--url', dest='url', help='url to download libcef')
-  parser.add_option('', '--sha1', dest='sha1', help='sha1 of the bz2 file')
-  parser.add_option('', '--bz2_file', dest='bz2_file', help='bz2 file to extract')
+  parser.add_option('', '--sha1', dest='sha1', help='sha1 of the archive file')
+  parser.add_option(
+      '',
+      '--archive_file',
+      '--bz2_file',
+      dest='archive_file',
+      help='archive file to extract (.tar.xz or .tar.bz2)')
   parser.add_option('', '--dest_dir', dest='dest_dir', help='destination directory')
   options, _ = parser.parse_args(args)
-  if not options.bz2_file or not options.dest_dir or not options.url:
+  if not options.archive_file or not options.dest_dir or not options.url:
     parser.print_help()
     sys.exit(1)
+
+  if (os.path.exists(options.archive_file) and
+      os.path.isfile(options.archive_file) and
+      verify_sha1(options.archive_file, options.sha1)):
+    print('File %s already exists and verify sha1 successed, skipping download...' %
+          options.archive_file)
+  else:
+    print('Downloading %s...' % options.archive_file)
+    urllib.request.urlretrieve(
+        options.url, options.archive_file, download_progress_hook)
+    print()
+    if options.sha1 and not verify_sha1(options.archive_file, options.sha1):
+      raise RuntimeError(
+          'SHA1 verification failed for %s' % options.archive_file)
 
   if os.path.exists(options.dest_dir):
     shutil.rmtree(options.dest_dir)
 
   os.makedirs(options.dest_dir)
 
-  if os.path.exists(options.bz2_file) and os.path.isfile(options.bz2_file) and verify_sha1(options.bz2_file, options.sha1):
-    print('File %s already exists and verify sha1 successed, skipping download...' % options.bz2_file)
-  else:
-    print('Downloading %s...' % options.bz2_file)
-    urllib.request.urlretrieve(options.url, options.bz2_file, download_progress_hook)
-
-  print('Extracting %s...' % options.bz2_file)
-  extract_without_top_folder(options.bz2_file, options.dest_dir)
+  print('Extracting %s...' % options.archive_file)
+  extract_without_top_folder(options.archive_file, options.dest_dir)
 
 if __name__ == '__main__':
   try:
